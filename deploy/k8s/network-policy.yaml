@@ -1,0 +1,31 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: chubby-cell-only
+  namespace: distributed-chubby
+spec:
+  podSelector:
+    matchLabels:
+      app: chubby
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: chubby
+      ports:
+        - protocol: TCP
+          port: 7071
+    - ports:
+        - protocol: TCP
+          port: 7070
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: chubby
+      ports:
+        - protocol: TCP
+          port: 7071

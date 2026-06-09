@@ -1,0 +1,6 @@
+.gradle/
+build/
+**/build/
+data/
+*.iml
+.DS_Store

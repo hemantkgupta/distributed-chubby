@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: chubby
+  namespace: distributed-chubby
+spec:
+  serviceName: chubby-cell
+  replicas: 5
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels:
+      app: chubby
+  template:
+    metadata:
+      labels:
+        app: chubby
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: chubby
+          image: example.com/distributed-chubby:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: client
+              containerPort: 7070
+            - name: replica
+              containerPort: 7071
+          env:
+            - name: CHUBBY_CELL_ID
+              value: prod-a
+            - name: CHUBBY_REPLICAS
+              value: chubby-0.chubby-cell,chubby-1.chubby-cell,chubby-2.chubby-cell,chubby-3.chubby-cell,chubby-4.chubby-cell
+            - name: CHUBBY_DATA_DIR
+              value: /var/lib/chubby
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/chubby
+          readinessProbe:
+            tcpSocket:
+              port: client
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: client
+            initialDelaySeconds: 20
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi

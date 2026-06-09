@@ -1,0 +1,11 @@
+rootProject.name = 'distributed-chubby'
+
+include 'chubby-common'
+include 'chubby-wire'
+include 'chubby-paxos'
+include 'chubby-namespace'
+include 'chubby-session'
+include 'chubby-server'
+include 'chubby-client'
+include 'chubby-tools'
+include 'chubby-testkit'

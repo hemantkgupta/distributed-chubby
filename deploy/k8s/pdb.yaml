@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: chubby-quorum
+  namespace: distributed-chubby
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: chubby

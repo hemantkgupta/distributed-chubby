@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: chubby-cell
+  namespace: distributed-chubby
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: chubby
+  ports:
+    - name: client
+      port: 7070
+      targetPort: 7070
+    - name: replica
+      port: 7071
+      targetPort: 7071

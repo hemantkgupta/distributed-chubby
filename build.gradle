@@ -1,0 +1,98 @@
+allprojects {
+    group = 'com.hkg.chubby'
+    version = '0.1.0-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java-library'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.10.2')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testImplementation 'org.assertj:assertj-core:3.25.3'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+
+    compileJava.options.encoding = 'UTF-8'
+    compileTestJava.options.encoding = 'UTF-8'
+}
+
+project(':chubby-wire') {
+    dependencies {
+        api project(':chubby-common')
+    }
+}
+
+project(':chubby-paxos') {
+    dependencies {
+        api project(':chubby-common')
+    }
+}
+
+project(':chubby-namespace') {
+    dependencies {
+        api project(':chubby-common')
+    }
+}
+
+project(':chubby-session') {
+    dependencies {
+        api project(':chubby-common')
+    }
+}
+
+project(':chubby-server') {
+    dependencies {
+        api project(':chubby-common')
+        api project(':chubby-paxos')
+        api project(':chubby-namespace')
+        api project(':chubby-session')
+        api project(':chubby-wire')
+    }
+}
+
+project(':chubby-client') {
+    dependencies {
+        api project(':chubby-common')
+        api project(':chubby-namespace')
+        api project(':chubby-server')
+    }
+}
+
+project(':chubby-tools') {
+    apply plugin: 'application'
+
+    application {
+        mainClass = 'com.hkg.chubby.tools.ChubbyCli'
+    }
+
+    dependencies {
+        implementation project(':chubby-client')
+        implementation project(':chubby-server')
+        implementation project(':chubby-testkit')
+    }
+}
+
+project(':chubby-testkit') {
+    dependencies {
+        api project(':chubby-common')
+        api project(':chubby-paxos')
+        api project(':chubby-namespace')
+        api project(':chubby-session')
+        api project(':chubby-server')
+        testImplementation project(':chubby-client')
+    }
+}
